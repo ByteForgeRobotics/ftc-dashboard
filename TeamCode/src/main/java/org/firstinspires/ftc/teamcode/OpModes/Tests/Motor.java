@@ -10,7 +10,6 @@ public class Motor extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
             frontLeft.setPower(1);
-            frontLeft.update();
         }
     }
 }
