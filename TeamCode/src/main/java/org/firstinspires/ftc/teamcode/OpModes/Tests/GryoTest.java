@@ -2,59 +2,48 @@ package org.firstinspires.ftc.teamcode.OpModes.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import org.firstinspires.ftc.teamcode.Contollers.General.NavXContoller;
-import com.qualcomm.hardware.kauailabs.NavxMicroNavigationSensor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import org.firstinspires.ftc.teamcode.Contollers.General.MotorController;
 
-@Autonomous(name = "GyroTestMotor")
+@Autonomous(name = "Motor RPM Test Dashboard")
 public class GryoTest extends LinearOpMode {
+    // Motor Constants
+    private static final double TICKS_PER_REV = 537.7; // Example (GoBilda Yellow Jacket encoder)
+    private DcMotorEx motor;
+
     @Override
     public void runOpMode() {
-        NavxMicroNavigationSensor navx = hardwareMap.get(NavxMicroNavigationSensor.class, "navx");
-        NavXContoller navXController = new NavXContoller(navx);
-
-        DcMotor testMotor = hardwareMap.get(DcMotor.class, "moter");
-        MotorController testMotorController = new MotorController(testMotor);
-
+        // Initialize motor and dashboard
+        motor = hardwareMap.get(DcMotorEx.class, "FR");
         FtcDashboard dashboard = FtcDashboard.getInstance();
+
+        motor.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
 
         waitForStart();
 
-        testMotorController.resetEncoder();
+        if (opModeIsActive()) {
+            motor.setPower(1.0);
 
-        if (opModeIsActive() && !testMotorController.isRunning()) {
-            testMotorController.runToPosition(1000, 10000000);
+            while (opModeIsActive()) {
+                double ticksPerSecond = motor.getVelocity();
+                double rpm = (ticksPerSecond / TICKS_PER_REV) * 60.0;
+
+                // Driver Station telemetry
+                telemetry.addData("Ticks Per Second", ticksPerSecond);
+                telemetry.addData("Calculated RPM", rpm);
+                telemetry.update();
+
+                // Dashboard telemetry
+                TelemetryPacket packet = new TelemetryPacket();
+                packet.put("Ticks Per Second", ticksPerSecond);
+                packet.put("Calculated RPM", rpm);
+                dashboard.sendTelemetryPacket(packet);
+
+                sleep(50);
+            }
+            motor.setPower(0.0);
         }
-
-        while (opModeIsActive()) {
-            testMotorController.update();
-
-            float yaw = navXController.getYaw();
-            float pitch = navXController.getPitch();
-            float roll = navXController.getRoll();
-
-            int currentPosition = testMotorController.getCurrentPosition();
-            boolean running = testMotorController.isRunning();
-
-            telemetry.addData("Yaw", yaw);
-            telemetry.addData("Pitch", pitch);
-            telemetry.addData("Roll", roll);
-            telemetry.addData("Motor Pos", currentPosition);
-            telemetry.addData("Motor Running", running);
-            telemetry.update();
-
-            TelemetryPacket packet = new TelemetryPacket();
-            packet.put("Yaw", yaw);
-            packet.put("Pitch", pitch);
-            packet.put("Roll", roll);
-            packet.put("Motor Pos", currentPosition);
-            packet.put("Motor Running", running);
-            dashboard.sendTelemetryPacket(packet);
-        }
-
-        navXController.stopThread();
     }
 }
