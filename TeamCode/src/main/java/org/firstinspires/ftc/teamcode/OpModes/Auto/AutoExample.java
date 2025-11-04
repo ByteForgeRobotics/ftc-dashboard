@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.OpModes.Auto;
+/*package org.firstinspires.ftc.teamcode.OpModes.Auto;
 
 import com.qualcomm.hardware.kauailabs.NavxMicroNavigationSensor;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -42,3 +42,4 @@ public class AutoExample extends LinearOpMode {
         }
     }
 }
+*/

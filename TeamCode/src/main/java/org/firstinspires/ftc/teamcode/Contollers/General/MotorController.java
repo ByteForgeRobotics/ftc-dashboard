@@ -32,6 +32,10 @@ public class MotorController {
 
     }
 
+    public double getPower(){
+        return motor.getPower();
+    }
+
     public void update() {
         if (isRunning) {
             if (runTime == -1) {

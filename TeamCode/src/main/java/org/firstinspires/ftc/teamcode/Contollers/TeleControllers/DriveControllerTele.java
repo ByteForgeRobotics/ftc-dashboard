@@ -28,22 +28,25 @@ public class DriveControllerTele {
         double rotate = RightX;
 
         double fl = forward + strafe + rotate;
-        double fr = forward - strafe - rotate;
+        double fr = forward + strafe - rotate;
         double bl = forward - strafe + rotate;
-        double br = forward + strafe - rotate;
+        double br = forward - strafe - rotate;
 
         double max = Math.max(1.0, Math.max(Math.abs(fl),
                 Math.max(Math.abs(fr), Math.max(Math.abs(bl), Math.abs(br)))));
 
+        bl /= 1.393;
+        br /= 1.393;
         fl /= max;
         fr /= max;
         bl /= max;
         br /= max;
 
-        fl *= -1;
-        fr *= -1;
+        fl *= 1;
+        fr *= 1;
         bl *= -1;
-        br *= -1;
+        br *= 1;
+
 
         frontLeft.setPower(fl);
         frontRight.setPower(-fr);
